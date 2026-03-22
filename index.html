@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Girasoles para Ti 🌻</title>
+    <style>
+        /* --- ESTILOS GENERALES Y FONDO --- */
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            /* Fondo degradado suave de cielo */
+            background: linear-gradient(to bottom, #e0f7fa 0%, #fffde7 100%);
+            font-family: 'Poppins', 'Segoe UI', sans-serif; /* Fuente más moderna */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* --- PANTALLA INICIAL (EL BOTÓN) --- */
+        #welcome-screen {
+            position: absolute;
+            z-index: 100;
+            text-align: center;
+            transition: opacity 1s ease, transform 1s ease;
+        }
+
+        #start-button {
+            padding: 18px 40px;
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: #5d4037; /* Marrón oscuro */
+            background-color: #fff176; /* Amarillo suave */
+            border: 2px solid #fbc02d;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+            letter-spacing: 1px;
+        }
+
+        #start-button:hover {
+            background-color: #fdd835;
+            transform: translateY(-3px);
+            box-shadow: 0 15px 25px rgba(0,0,0,0.15);
+        }
+
+        /* --- CONTENEDOR PRINCIPAL --- */
+        #main-content {
+            display: none;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            transition: opacity 2s ease;
+            position: relative;
+        }
+
+        #message {
+            position: absolute;
+            top: 12%;
+            width: 100%;
+            text-align: center;
+            z-index: 10;
+            padding: 0 20px;
+            box-sizing: border-box;
+        }
+
+        h1 {
+            color: #827717; /* Verde oliva oscuro */
+            font-size: 3rem;
+            margin: 0 0 10px 0;
+            text-shadow: 1px 1px 2px rgba(255,255,255,0.5);
+        }
+
+        p {
+            color: #5d4037;
+            font-size: 1.2rem;
+            font-weight: 300;
+            margin: 0;
+        }
+
+        /* --- EL JARDÍN DE GIRASOLES --- */
+        #garden {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            height: 70vh; /* Un poco más alto */
+            display: flex;
+            justify-content: space-around; /* Distribución automática */
+            align-items: flex-end;
+            padding: 0 5%;
+            box-sizing: border-box;
+        }
+
+        /* Contenedor individual de la flor */
+        .flower-wrapper {
+            position: relative;
+            transform-origin: bottom center;
+            /* Animación de crecimiento y balanceo */
+            animation: growFlower 3s ease-out forwards, swayFlower 5s ease-in-out infinite alternate;
+            opacity: 0;
+        }
+
+        /* Tallo */
+        .stem {
+            width: 8px;
+            /* La altura se define en JS */
+            background: linear-gradient(to top, #1b5e20, #4caf50);
+            border-radius: 4px;
+            position: relative;
+            margin: 0 auto; /* Centrar tallo */
+        }
+
+        /* Hojas Refinadas */
+        .leaf {
+            width: 30px;
+            height: 18px;
+            background: #2e7d32;
+            border-radius: 50% 0 50% 0; /* Forma de hoja orgánica */
+            position: absolute;
+            box-shadow: inset 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .leaf.right { right: -25px; top: 40%; transform: rotate(20deg); }
+        .leaf.left { left: -25px; top: 60%; transform: rotate(-200deg); }
+
+        /* --- CABEZA DE LA FLOR (DISEÑO NUEVO) --- */
+        .flower-head {
+            width: 100px;
+            height: 100px;
+            position: absolute;
+            top: -50px; /* Centrada sobre el tallo */
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0); /* Empieza pequeña */
+            animation: openFlower 1s ease-out forwards;
+            animation-delay: inherit; /* Hereda el delay del wrapper */
+        }
+
+        /* Pétalos: Usando un gradiente cónico para un efecto suave y radial */
+        .petals {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: conic-gradient(
+                #fdd835 0deg 10deg, #fff9c4 15deg, 
+                #fdd835 20deg 30deg, #fff9c4 35deg,
+                #fdd835 40deg 50deg, #fff9c4 55deg,
+                #fdd835 60deg 70deg, #fff9c4 75deg,
+                #fdd835 80deg 90deg, #fff9c4 95deg,
+                #fdd835 100deg 110deg, #fff9c4 115deg,
+                #fdd835 120deg 130deg, #fff9c4 135deg,
+                #fdd835 140deg 150deg, #fff9c4 155deg,
+                #fdd835 160deg 170deg, #fff9c4 175deg,
+                #fdd835 180deg 190deg, #fff9c4 195deg,
+                #fdd835 200deg 210deg, #fff9c4 215deg,
+                #fdd835 220deg 230deg, #fff9c4 235deg,
+                #fdd835 240deg 250deg, #fff9c4 255deg,
+                #fdd835 260deg 270deg, #fff9c4 275deg,
+                #fdd835 280deg 290deg, #fff9c4 295deg,
+                #fdd835 300deg 310deg, #fff9c4 315deg,
+                #fdd835 320deg 330deg, #fff9c4 335deg,
+                #fdd835 340deg 350deg, #fff9c4 355deg,
+                #fdd835 360deg
+            );
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        /* Centro de la Flor (Marrón texturizado) */
+        .center {
+            width: 45px;
+            height: 45px;
+            background: #5d4037; /* Base marrón */
+            background-image: radial-gradient(#8d6e63 10%, transparent 20%),
+                              radial-gradient(#8d6e63 10%, transparent 20%);
+            background-position: 0 0, 5px 5px;
+            background-size: 10px 10px;
+            border-radius: 50%;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            border: 4px solid #3e2723;
+            box-shadow: inset 0 0 10px rgba(0,0,0,0.5);
+            z-index: 2;
+        }
+
+        /* --- ANIMACIONES --- */
+        @keyframes growFlower {
+            0% { transform: translateY(200px) scale(0); opacity: 0; }
+            10% { opacity: 1; }
+            100% { transform: translateY(0) scale(1); opacity: 1; }
+        }
+
+        @keyframes openFlower {
+            0% { transform: translate(-50%, -50%) scale(0); }
+            80% { transform: translate(-50%, -50%) scale(1.1); } /* Pequeño rebote */
+            100% { transform: translate(-50%, -50%) scale(1); }
+        }
+
+        @keyframes swayFlower {
+            0% { transform: rotate(-1.5deg); }
+            100% { transform: rotate(1.5deg); }
+        }
+
+        /* --- PÉTALOS QUE CAEN --- */
+        @keyframes drift {
+            0% { transform: translateY(-10vh) translateX(0) rotate(0deg); opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { transform: translateY(110vh) translateX(100px) rotate(360deg); opacity: 0; }
+        }
+
+        .falling-petal {
+            position: fixed;
+            top: -10%;
+            background: #fff59d; /* Amarillo muy pálido */
+            border-radius: 50% 0 50% 50%;
+            pointer-events: none;
+            animation: drift linear forwards;
+        }
+    </style>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;600&display=swap" rel="stylesheet">
+</head>
+<body>
+
+    <div id="welcome-screen">
+        <button id="start-button">Tengo un detalle para ti 🤍</button>
+    </div>
+
+    <div id="main-content">
+        <div id="message">
+            <h1>¡Flores Amarillas! 🌻</h1>
+            <p>Un pequeño jardín para alegrar tu día.</p>
+        </div>
+        <div id="garden"></div>
+    </div>
+
+    <script>
+        const welcomeScreen = document.getElementById('welcome-screen');
+        const mainContent = document.getElementById('main-content');
+        const startButton = document.getElementById('start-button');
+        const garden = document.getElementById('garden');
+
+        // Función para crear un Girasol
+        function createSunflower(delay) {
+            const flowerWrapper = document.createElement('div');
+            flowerWrapper.className = 'flower-wrapper';
+            flowerWrapper.style.animationDelay = delay + 's';
+            
+            // Tallo con altura aleatoria
+            const stem = document.createElement('div');
+            stem.className = 'stem';
+            const randomHeight = Math.random() * 150 + 200; // Entre 200px y 350px
+            stem.style.height = randomHeight + 'px';
+            
+            // Hojas
+            if (Math.random() > 0.2) { // 80% probabilidad de hoja izquierda
+                const leafL = document.createElement('div');
+                leafL.className = 'leaf left';
+                stem.appendChild(leafL);
+            }
+            if (Math.random() > 0.2) { // 80% probabilidad de hoja derecha
+                const leafR = document.createElement('div');
+                leafR.className = 'leaf right';
+                stem.appendChild(leafR);
+            }
+
+            // Cabeza de la Flor
+            const flowerHead = document.createElement('div');
+            flowerHead.className = 'flower-head';
+            
+            const petals = document.createElement('div');
+            petals.className = 'petals';
+            
+            const center = document.createElement('div');
+            center.className = 'center';
+
+            flowerHead.appendChild(petals);
+            flowerHead.appendChild(center);
+
+            flowerWrapper.appendChild(stem);
+            flowerWrapper.appendChild(flowerHead);
+            garden.appendChild(flowerWrapper);
+        }
+
+        // Función para los pétalos que caen (lluvia suave)
+        function createFallingPetal() {
+            const p = document.createElement('div');
+            p.className = 'falling-petal';
+            p.style.left = Math.random() * 100 + 'vw';
+            p.style.width = Math.random() * 12 + 6 + 'px';
+            p.style.height = (parseFloat(p.style.width) * 1.5) + 'px'; // Más largos que anchos
+            p.style.animationDuration = Math.random() * 5 + 4 + 's'; // Lenta
+            document.body.appendChild(p);
+
+            // Eliminar pétalo después de la animación
+            setTimeout(() => { p.remove(); }, 9000);
+        }
+
+        // Evento del botón
+        startButton.addEventListener('click', () => {
+            // 1. Desvanecer y mover el botón
+            welcomeScreen.style.opacity = '0';
+            welcomeScreen.style.transform = 'translateY(-20px)';
+            
+            setTimeout(() => {
+                welcomeScreen.style.display = 'none';
+                
+                // 2. Mostrar contenido principal
+                mainContent.style.display = 'block';
+                setTimeout(() => { mainContent.style.opacity = '1'; }, 100);
+
+                // 3. Generar las flores (menos cantidad para que no se vea saturado)
+                const numFlowers = 8;
+                for (let i = 0; i < numFlowers; i++) {
+                    // Delays escalonados para que aparezcan una por una
+                    createSunflower(i * 0.4);
+                }
+
+                // 4. Iniciar lluvia de pétalos muy suave
+                setInterval(createFallingPetal, 600);
+
+            }, 1000); // Tiempo del fadeOut del botón
+        });
+    </script>
+</body>
+</html>
